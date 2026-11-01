@@ -6,6 +6,37 @@
 
 <!-- pli:blurb:end -->
 
+<!-- pli:update:2026-11-01:start -->
+
+## DeepSeek-V4.1-Flash-1017 on 8× V100 with 1Cat-vLLM: results so far, 2026-11-01
+
+We now also serve **DeepSeek-V4.1-Flash-1017** on eight V100-SXM2-32GB cards with Phil Tompkins' (`philbert440`)
+[deepseek-v4.1-v100](https://github.com/philbert440/deepseek-v4.1-v100) engine (1CatAI's
+[1Cat-vLLM](https://github.com/1CatAI/1Cat-vLLM) SM70 fork; tag `ds41-vision-20261025b`) and his EXL3 franken-v100
+pack: PP2 × TP4 with one pipeline stage per NVLink quad, the DSpark drafter, and DeepSeek's Engram tables. Our host is
+smaller than the engine's test box (12-core Threadripper PRO, one NUMA node, ~251 GiB DDR4 run at DDR4-2666), with
+cards held at 180 W and a 1425 MHz clock cap. **Interim:** finished measurements only; final production numbers will
+follow.
+
+| 2026-11-01, ~75K-token prompt, 2,048-token output, 327,680 × 3 config | Engram from NVMe (baseline) | Engram resident in RAM |
+|---|---:|---:|
+| cold first token (page cache dropped), mean of 6 | 46.00 s | **26.94 s** (−41.4 %) |
+| warm first token, mean of 6 | 27.02 s | 27.10 s (+0.3 %, noise) |
+| decode, thinking off (cold cells) | 42.15 tok/s | 46.41 tok/s (CI spans 0) |
+| decode beside a cold 75K prefill | 18.2 tok/s | 29.5 tok/s |
+| 3 concurrent ~300K-token prompts, wall | 476 s | 368 s |
+| greedy outputs vs baseline | — | 16 / 16 byte-identical |
+
+Resident Engram holds about 208 GiB of host RAM on this machine. Also published: a single-NUMA-node launcher patch and
+a bit-identical shared-memory-staged EXL3 MoE prefill kernel (−7.5 % to −13.2 % per tiled pass on one V100,
+kernel-level only, no server measurement yet), plus hardware notes (PCIe completion-timeout resets; DDR4 ECC errors
+that stopped at DDR4-2666). Full tables, protocol and conditions:
+[`docs/v4.1-flash-1cat-vllm-2026-11-01.md`](docs/v4.1-flash-1cat-vllm-2026-11-01.md) · patches:
+[`patches/v4.1-flash-1cat-vllm/`](patches/v4.1-flash-1cat-vllm/) · numbers as JSON:
+[`evidence/v4.1-flash-2026-11-01/results.json`](evidence/v4.1-flash-2026-11-01/results.json).
+
+<!-- pli:update:2026-11-01:end -->
+
 <!-- pli:update:2026-10-27:start -->
 
 **PLI Labs update 2026-10-27:** our DeepSeek-V4.1-Flash on 2× DGX Spark work is now fully public — [dsv41-offload](https://github.com/ProprietaryLegal/dsv41-offload) (every component; `production`, `main` and per-experiment `lane/*` branches), with focused repos for the [measurement harness](https://github.com/ProprietaryLegal/dsv41-window-harness) and [sampled drafting](https://github.com/ProprietaryLegal/dsv41-sampled-drafting). Status and lessons: [2026-10-27 post](https://github.com/ProprietaryLegal/pli-labs/blob/main/research/dgx-spark-offload/2026-10-27-status-and-code.md).
@@ -102,6 +133,9 @@ contexts, not speed.
 | [`evidence/bench/`](evidence/bench/) | Raw `llama-bench` outputs with build SHAs |
 | [`evidence/quality-screens/`](evidence/quality-screens/) | Quality-screen transcripts (legal-drafting probes + needle retrieval) |
 | [`patches/`](patches/) | `git am`-able patch sets: the minimal fix + guard (root), the **rotation-aware proper fix** ([`patches/rotation-aware/`](patches/rotation-aware/), branch [`ds4-rotation-aware`](https://github.com/Mermiges/llama.cpp/tree/ds4-rotation-aware)), and the **tensor-parallel de-blacklist experiments** ([`patches/tensor-parallel/`](patches/tensor-parallel/), branch [`ds4-tensor-parallel`](https://github.com/Mermiges/llama.cpp/tree/ds4-tensor-parallel)) |
+| [`docs/v4.1-flash-1cat-vllm-2026-11-01.md`](docs/v4.1-flash-1cat-vllm-2026-11-01.md) | DeepSeek-V4.1-Flash-1017 on 8× V100 with 1Cat-vLLM (2026-11-01, interim): setup, protocol, measured tables, hardware notes |
+| [`patches/v4.1-flash-1cat-vllm/`](patches/v4.1-flash-1cat-vllm/) | Patches for [philbert440/deepseek-v4.1-v100](https://github.com/philbert440/deepseek-v4.1-v100): single-NUMA-node launcher, shared-memory-staged EXL3 MoE prefill kernel (kernel-level), and its harness |
+| [`evidence/v4.1-flash-2026-11-01/`](evidence/v4.1-flash-2026-11-01/) | The V4.1-Flash numbers with dates and conditions, as JSON |
 | [`tools/quality_screen.py`](tools/quality_screen.py) | Stdlib-only quality screen used for the PASS/FAIL gates (empty completions fail loudly) |
 
 ## Why PLI Labs does this

@@ -6,6 +6,10 @@
 
 <!-- pli:blurb:end -->
 
+> **Superseded (2026-11-01):** the DeepSeek-V4.1-Flash results below are the interim report. The final production
+> numbers, every experiment with its verdict, and our patches and tools for V4.1 on 8x V100 are on the master page,
+> [Volta sPLIce](https://github.com/ProprietaryLegal/Volta-sPLIce-DeepSeek-V4.1-Flash-8xV100-SXM2-PP2xTP4-resident-Engram).
+
 <!-- pli:update:2026-11-01:start -->
 
 ## DeepSeek-V4.1-Flash-1017 on 8× V100 with 1Cat-vLLM: results so far, 2026-11-01

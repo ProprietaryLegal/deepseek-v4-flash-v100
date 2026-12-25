@@ -1,5 +1,7 @@
 # DeepSeek-V4-Flash on V100 (Volta / sm_70)
 
+**Hugging Face:** [Card and files](https://huggingface.co/ProprietaryLegal/DeepSeek-V4-Flash-V100)
+
 <!-- pli:blurb:start -->
 
 > Published by [PLI Labs](https://proprietarylegal.ai/labs.html), the open research arm of [Proprietary Legal Intelligence](https://proprietarylegal.ai). PLI builds AI systems around a legal organization's own work product, combining retrieval, staged workflows, validation, and attorney review. Visit [proprietarylegal.ai](https://proprietarylegal.ai) to explore our work and discuss what your organization needs.

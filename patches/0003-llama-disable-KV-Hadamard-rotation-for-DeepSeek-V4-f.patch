@@ -24,7 +24,6 @@ so the corruption can be reproduced/diagnosed via that env var.
 Proper long-term fix (teach the sparse paths to apply/undo the rotation, or fix
 build_raw_attention) is larger and left for upstream.
 
-Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
 ---
  src/llama-kv-cache.cpp | 19 ++++++++++++++++++-
  1 file changed, 18 insertions(+), 1 deletion(-)

@@ -13,7 +13,6 @@ That yields textbook column->row parallel FFN with a replicated attention block,
 meta backend already supports. This flag lets us smoke-test that hybrid for DS4 without
 changing any default path.
 
-Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
 ---
  src/llama-arch.cpp | 10 ++++++++++
  1 file changed, 10 insertions(+)

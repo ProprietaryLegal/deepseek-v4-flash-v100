@@ -28,7 +28,6 @@ fit 4x32GB fully resident. Full end-to-end validation (coherence + tg + any furt
 MoE all-reduce / indexer paths) needs an 8-card full-residency run. Default behavior unchanged
 (all gated by LF_DS4_TP_EXPERIMENT).
 
-Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
 ---
  ggml/src/ggml-backend-meta.cpp | 12 ++++++++++++
  src/llama-model.cpp            | 11 +++++++++++

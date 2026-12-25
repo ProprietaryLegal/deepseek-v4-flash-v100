@@ -40,7 +40,6 @@ Verified: q8_0-K coherent at temp 0 on all four KV-type combinations (rotation
 on), matching the f16-K and rotation-off controls; CSA/HCA layers run ~6x faster
 than the dense fallback, confirming the sparse paths are taken with rotation on.
 
-Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
 ---
  src/models/deepseek4.cpp | 104 +++++++++++++++++++++++++++++++++++----
  1 file changed, 94 insertions(+), 10 deletions(-)

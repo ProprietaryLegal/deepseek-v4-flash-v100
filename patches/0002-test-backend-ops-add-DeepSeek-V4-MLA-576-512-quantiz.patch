@@ -16,7 +16,6 @@ These pass CUDA-vs-CPU, proving the 576/512 read (FA) and quantize-on-write
 (set_rows) kernels are correct in isolation on Volta -- i.e. the DeepSeek-V4
 quantized-K corruption is NOT in either kernel.
 
-Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
 ---
  tests/test-backend-ops.cpp | 15 +++++++++++++++
  1 file changed, 15 insertions(+)

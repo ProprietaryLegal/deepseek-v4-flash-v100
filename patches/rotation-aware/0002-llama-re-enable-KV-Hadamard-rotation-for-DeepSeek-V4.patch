@@ -13,7 +13,6 @@ Also correct the now-false llama-context note: it claimed quantized-K "runs
 without Hadamard incoherence pre-processing (disabled)"; it now (INFO) states
 that quantized-K uses the rotation via the rotation-aware attention.
 
-Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>
 ---
  src/llama-context.cpp  | 11 ++++++-----
  src/llama-kv-cache.cpp | 23 +++++++++--------------

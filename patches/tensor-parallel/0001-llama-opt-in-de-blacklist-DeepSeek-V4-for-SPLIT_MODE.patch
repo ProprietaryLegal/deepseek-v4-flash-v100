@@ -1,5 +1,5 @@
 From c1a456ce51bdec4afa0e2754bef46b5b628eeeae Mon Sep 17 00:00:00 2001
-From: DS4TP Fable <noreply@anthropic.com>
+From: PLI Labs <294919726+ProprietaryLegal@users.noreply.github.com>
 Date: Tue, 7 Jul 2026 05:50:25 +0000
 Subject: [PATCH 1/2] llama : opt-in de-blacklist DeepSeek-V4 for
  SPLIT_MODE_TENSOR (experiment)

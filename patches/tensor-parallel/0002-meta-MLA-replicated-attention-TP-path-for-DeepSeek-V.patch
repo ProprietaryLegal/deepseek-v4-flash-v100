@@ -1,5 +1,5 @@
 From 5ae0447cd91d61d31213a3a976555874de0ba533 Mon Sep 17 00:00:00 2001
-From: DS4TP Fable <noreply@anthropic.com>
+From: PLI Labs <294919726+ProprietaryLegal@users.noreply.github.com>
 Date: Tue, 7 Jul 2026 06:00:57 +0000
 Subject: [PATCH 2/2] meta: MLA replicated-attention TP path for DeepSeek-V4
  (clears 2 arch asserts)

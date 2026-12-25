@@ -1,6 +1,5 @@
-# DS4FIX exec log — DeepSeek-V4-Flash on Volta (sm_70)
+# Log of the isolation tests: DeepSeek-V4-Flash on Volta (sm_70)
 
-**Lane:** DS4FIX Fable deputy (v100-research)
 **Date:** 2026-07-07 (V100 node, post-reboot, driver healthy)
 **Plan:** `documents/plans/2026-07-07_ds4-volta-fix-plan.md`
 **Granted GPUs:** 6 and 12 (probes). No NCCL, no reboots, no 8-card launches.
@@ -94,12 +93,12 @@ Stock build-unified, DS4 UD-Q4_K_XL, boards A+B, `-sm layer -fa 1`, **f16 KV**:
 Confirms the corrected root cause and the f16-K fix at the real serving scale.
 
 ## 8. Handoff
-- **Roadmap for codex MSA sm_70 kernel lane** (two items):
+- **Next for the sm_70 attention kernels** (two items):
   1. Fix the Volta quantized-K dequant numerics for the MLA 576 head (FP32 accumulate /
      software-FP16 fallback, mirroring `d4e21f0d3`'s V-side approach) so q8_0 K works — recovers
      the small extra KV saving. Failing kernels: the q8_0 K-dequant reached from `fattn-tile`/
      `fattn-mma-f16` for the 576/512 case.
-  2. **Fail-loud guard** (MANDATORY per CLAUDE.md, since this is a silent-corruption seam): on
+  2. **Fail-loud guard** (needed, since this fault corrupts the output silently): on
      Volta, when the model is DeepSeek-MLA (n_embd_head_k==576 / deepseek arch) and
      `--cache-type-k` is quantized, emit a clear error ("quantized K-cache is numerically broken
      on sm_70 for DeepSeek MLA; use --cache-type-k f16") rather than serving garbage. Best placed

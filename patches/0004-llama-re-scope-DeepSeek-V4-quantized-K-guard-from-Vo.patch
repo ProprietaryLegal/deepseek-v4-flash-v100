@@ -1,5 +1,5 @@
 From c57d18583182c0327160c5e2b5818777111944a9 Mon Sep 17 00:00:00 2001
-From: Nick <mermiges@gmail.com>
+From: PLI Labs <294919726+ProprietaryLegal@users.noreply.github.com>
 Date: Tue, 7 Jul 2026 04:47:30 +0000
 Subject: [PATCH 4/4] llama : re-scope DeepSeek-V4 quantized-K guard from
  Volta-reject to a note

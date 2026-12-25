@@ -1,5 +1,5 @@
 From b5bec92216fe897fadd498311f0e98b6b3522f6e Mon Sep 17 00:00:00 2001
-From: Nick <mermiges@gmail.com>
+From: PLI Labs <294919726+ProprietaryLegal@users.noreply.github.com>
 Date: Tue, 7 Jul 2026 04:47:21 +0000
 Subject: [PATCH 3/4] llama : disable KV Hadamard rotation for DeepSeek-V4
  (fixes quantized K-cache)
@@ -57,7 +57,7 @@ index 12bf5c379..b89ded4f8 100644
 +        // confident gibberish on ALL backends (verified CPU + CUDA/Volta). Until the sparse paths
 +        // learn to apply/undo the rotation, disable it here so quantized K/V flows through the
 +        // correct attention with plain (near-lossless) q8_0. f16 caches never enabled rotation, so
-+        // they are unaffected. See exec-logs/2026-07-07-ds4kernel-fable-execlog.md.
++        // they are unaffected. See the research notes, section 9.
 +        if (model.arch == LLM_ARCH_DEEPSEEK4) {
 +            attn_rot_k = false;
 +            attn_rot_v = false;

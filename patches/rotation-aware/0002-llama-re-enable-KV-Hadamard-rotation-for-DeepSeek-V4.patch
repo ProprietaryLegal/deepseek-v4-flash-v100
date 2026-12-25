@@ -1,5 +1,5 @@
 From 82553cf088dc247623258418db14ccbef35d69f9 Mon Sep 17 00:00:00 2001
-From: Nick <mermiges@gmail.com>
+From: PLI Labs <294919726+ProprietaryLegal@users.noreply.github.com>
 Date: Tue, 7 Jul 2026 05:32:17 +0000
 Subject: [PATCH 2/2] llama : re-enable KV Hadamard rotation for DeepSeek-V4
 
@@ -61,7 +61,7 @@ index b89ded4f8..9f728222f 100644
 -        // confident gibberish on ALL backends (verified CPU + CUDA/Volta). Until the sparse paths
 -        // learn to apply/undo the rotation, disable it here so quantized K/V flows through the
 -        // correct attention with plain (near-lossless) q8_0. f16 caches never enabled rotation, so
--        // they are unaffected. See exec-logs/2026-07-07-ds4kernel-fable-execlog.md.
+-        // they are unaffected. See the research notes, section 9.
 -        if (model.arch == LLM_ARCH_DEEPSEEK4) {
 -            attn_rot_k = false;
 -            attn_rot_v = false;
@@ -74,7 +74,7 @@ index b89ded4f8..9f728222f 100644
 +        // spreads quantization error and makes rotated q8_0-K numerically better than plain q8_0-K.
 +        // LLAMA_ATTN_ROT_DISABLE=1 still turns every rotation off (bisect / emergency opt-out).
 +        // Was previously force-disabled for this arch; see
-+        // exec-logs/2026-07-07-ds4kernel-fable-execlog.md and 2026-07-07-ds4rot-fable-execlog.md.
++        // the research notes, sections 9 and 10.
      }
  
      LLAMA_LOG_INFO("%s: attn_rot_k = %d, n_embd_head_k_all = %d\n", __func__, attn_rot_k, n_embd_head_k_all);

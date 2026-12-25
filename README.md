@@ -6,10 +6,7 @@
 
 <!-- pli:blurb:end -->
 
-> **Superseded:** DeepSeek-V4.1-Flash on 8x V100 now runs at **~118 tok/s decode** (~121 with thinking on) on
-> [Volta sPLIt](https://github.com/ProprietaryLegal/Volta-sPLIt-DeepSeek-V4.1-Flash-1017-8xV100-SXM2-PP2xTP4) (2026-11-03), our current build. The V4.1 results below are the interim report of the earlier
-> EXL3 build; that build's final numbers, experiments, patches and tools are in Volta sPLIt's
-> [previous-build/](https://github.com/ProprietaryLegal/Volta-sPLIt-DeepSeek-V4.1-Flash-1017-8xV100-SXM2-PP2xTP4/tree/main/previous-build) folder.
+> **Superseded.** This recipe of October and November 2026 is kept as a record; for DeepSeek-V4.1-Flash on eight V100 cards use [Volta 8X AmPLIfy](https://github.com/ProprietaryLegal/Volta-8X-AmPLIfy-DeepSeek-V4.1-Flash-1214-EXL3-8xV100-SXM2-PP2xTP4), on twelve [Volta 12X AmPLIfy](https://github.com/ProprietaryLegal/Volta-12X-AmPLIfy-DeepSeek-V4.1-Flash-1214-NVFP4-12xV100-SXM2-PP3xTP4).
 
 <!-- pli:update:2026-11-01:start -->
 

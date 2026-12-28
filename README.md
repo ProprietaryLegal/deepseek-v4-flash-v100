@@ -8,7 +8,7 @@
 
 <!-- pli:blurb:end -->
 
-> **Superseded.** This recipe of July 2026, with additions of October and November, is kept as a record. llama.cpp has its own fix for the garbled output since 2026-07-07 ([#25202](https://github.com/ggml-org/llama.cpp/pull/25202)). For DeepSeek-V4.1-Flash on eight V100 cards use [DeepSeek Honeypot 8X](https://github.com/ProprietaryLegal/V100-MegaSpeed-Honeypot-DeepSeek-V4.1-Flash-1214-EXL3-8x32GB-PP2xTP4), on twelve [DeepSeek Honeypot 12X](https://github.com/ProprietaryLegal/V100-MegaSpeed-Honeypot-DeepSeek-V4.1-Flash-1214-NVFP4-12x32GB-PP3xTP4).
+> **Superseded.** This recipe of July 2026, with additions of October and November, is kept as a record. llama.cpp has its own fix for the garbled output since 2026-07-07 ([#25202](https://github.com/ggml-org/llama.cpp/pull/25202)). For DeepSeek-V4.1-Flash on eight V100 cards use [DeepSeek Honeypot V-8](https://github.com/ProprietaryLegal/V100-MegaSpeed-Honeypot-V-8-DeepSeek-V4.1-Flash-1214-EXL3-8x32GB-PP2xTP4), on twelve [DeepSeek Honeypot V-12](https://github.com/ProprietaryLegal/V100-MegaSpeed-Honeypot-V-12-DeepSeek-V4.1-Flash-1214-NVFP4-12x32GB-PP3xTP4).
 
 <!-- pli:update:2026-11-01:start -->
 

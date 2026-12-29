@@ -1,5 +1,7 @@
 # DeepSeek-V4-Flash on V100 (Volta / sm_70)
 
+> **Superseded.** This recipe of July 2026, with additions of October and November, is kept as a record. llama.cpp has its own fix for the garbled output since 2026-07-07 ([#25202](https://github.com/ggml-org/llama.cpp/pull/25202)). For DeepSeek-V4.1-Flash-1214 on eight V100 cards use [V100 Megaspeed Honeypot V-8](https://github.com/ProprietaryLegal/V100-MegaSpeed-Honeypot-V-8-DeepSeek-V4.1-Flash-1214-EXL3-8x32GB-PP2xTP4), on twelve [V100 Megaspeed Honeypot V-12](https://github.com/ProprietaryLegal/V100-MegaSpeed-Honeypot-V-12-DeepSeek-V4.1-Flash-1214-NVFP4-12x32GB-PP3xTP4).
+
 **Hugging Face:** [Card and files](https://huggingface.co/ProprietaryLegal/DeepSeek-V4-Flash-V100)
 
 <!-- pli:blurb:start -->
@@ -8,19 +10,16 @@
 
 <!-- pli:blurb:end -->
 
-> **Superseded.** This recipe of July 2026, with additions of October and November, is kept as a record. llama.cpp has its own fix for the garbled output since 2026-07-07 ([#25202](https://github.com/ggml-org/llama.cpp/pull/25202)). For DeepSeek-V4.1-Flash on eight V100 cards use [DeepSeek Honeypot V-8](https://github.com/ProprietaryLegal/V100-MegaSpeed-Honeypot-V-8-DeepSeek-V4.1-Flash-1214-EXL3-8x32GB-PP2xTP4), on twelve [DeepSeek Honeypot V-12](https://github.com/ProprietaryLegal/V100-MegaSpeed-Honeypot-V-12-DeepSeek-V4.1-Flash-1214-NVFP4-12x32GB-PP3xTP4).
-
 <!-- pli:update:2026-11-01:start -->
 
 ## DeepSeek-V4.1-Flash-1017 on 8× V100 with 1Cat-vLLM: results so far, 2026-11-01
 
-We now also serve **DeepSeek-V4.1-Flash-1017** on eight V100-SXM2-32GB cards with Phil Tompkins' (`philbert440`)
+On November 1 we served **DeepSeek-V4.1-Flash-1017** on eight V100-SXM2-32GB cards with Phil Tompkins' (`philbert440`)
 [deepseek-v4.1-v100](https://github.com/philbert440/deepseek-v4.1-v100) engine (1CatAI's
 [1Cat-vLLM](https://github.com/1CatAI/1Cat-vLLM) SM70 fork; tag `ds41-vision-20261025b`) and his EXL3 franken-v100
-pack: PP2 × TP4 with one pipeline stage per NVLink quad, the DSpark drafter, and DeepSeek's Engram tables. Our host is
-smaller than the engine's test box (12-core Threadripper PRO, one NUMA node, ~251 GiB DDR4 run at DDR4-2666), with
-cards held at 180 W and a 1425 MHz clock cap. **Interim:** finished measurements only; final production numbers will
-follow.
+pack: PP2 × TP4 with one pipeline stage per NVLink quad, the DSpark drafter, and DeepSeek's Engram tables. Our host had
+a 12-core Threadripper PRO, one NUMA node and ~251 GiB DDR4 at DDR4-2666, with
+cards held at 180 W and a 1425 MHz clock cap. **Interim:** these are the finished measurements from that day.
 
 | 2026-11-01, ~75K-token prompt, 2,048-token output, 327,680 × 3 config | Engram from NVMe (baseline) | Engram resident in RAM |
 |---|---:|---:|
@@ -67,6 +66,8 @@ llama.cpp layer split, FlashAttention on, f16 KV-cache, `llama-bench -r 3`:
 | MiniMax-M3 UD-Q2_K_XL (same rig, comparison) | 280.1 ± 10.8 | 269.7 ± 7.5 | 31.2 ± 0.4 |
 | MiniMax-M3, tuned batching | — | ~299 | ~33.6 |
 
+The 12.2 figure is for 128 generated tokens. The tuned 12.9 figure is for 64.
+
 Batch-size sweep verdict: `-b 2048 -ub 1024` is the best serving config for
 both models (+5–6% generation over the initial `-b 1024 -ub 512`).
 
@@ -74,9 +75,9 @@ Output verified coherent at temperature 0, through a legal-drafting quality
 screen and verbatim needle retrieval from multi-thousand-token prompts
 (transcripts in [`evidence/quality-screens/`](evidence/quality-screens/)).
 
-## The bug you need to know about — UPDATED: it affects EVERY backend, not just Volta
+## The July bug affected both CPU and CUDA
 
-With a **quantized K-cache** (`--cache-type-k q8_0`), DeepSeek-V4-Flash loads
+In the affected builds, with a **quantized K-cache** (`--cache-type-k q8_0`), DeepSeek-V4-Flash loads
 cleanly, serves a green `/health`, and emits **confident gibberish** — no
 error, nothing in the logs. Our first root cause blamed a Volta (sm_70)
 kernel; continued investigation **disproved that**: the identical garbage
@@ -92,23 +93,26 @@ un-rotates the MLA V-view output. Full trail, including our own wrong first
 attribution kept for the record: [`docs/research-notes.md`](docs/research-notes.md)
 and [`evidence/`](evidence/).
 
-**Operational fix (any build):** run `--cache-type-k f16` — negligible cost,
+**For the July build:** run `--cache-type-k f16` — negligible cost,
 MLA's cache is tiny by design. **Code fix (verified):** the
 [`ds4-volta-fix`](https://github.com/Mermiges/llama.cpp/tree/ds4-volta-fix)
 branch (patches in [`patches/`](patches/)) disables the rotation for this
 architecture; the full 4-cell K/V matrix is coherent after it — quantized-K
 becomes usable again ([`evidence/ds4fix-live-matrix-20260707.md`](evidence/ds4fix-live-matrix-20260707.md)).
-A deeper fix making the sparse paths rotation-aware is in progress.
+The [rotation-aware branch](https://github.com/Mermiges/llama.cpp/tree/ds4-rotation-aware) later kept rotation on. The first patch refused quantized K on Volta. Patch 0004 replaced that refusal with a log message. A user reported three coherent runs with the upstream fix on a clean August build ([#26423](https://github.com/ggml-org/llama.cpp/issues/26423)).
 
 ## Quickstart
 
+Use Linux with CUDA 12.6, GCC 13.3, CMake, Git and the Hugging Face CLI. The July recipe uses the five UD-Q4_K_XL files.
+
 ```sh
+hf download unsloth/DeepSeek-V4-Flash-GGUF --include "UD-Q4_K_XL/*.gguf" --local-dir .
 git clone -b ds4-volta-fix https://github.com/Mermiges/llama.cpp
 cmake -S llama.cpp -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=70 -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target llama-server llama-bench -j
 
 build/bin/llama-server \
-  -m DeepSeek-V4-Flash-UD-Q4_K_XL-00001-of-00005.gguf \
+  -m UD-Q4_K_XL/DeepSeek-V4-Flash-UD-Q4_K_XL-00001-of-00005.gguf \
   -ngl 999 -sm layer -fa 1 -b 2048 -ub 1024 -c 8192 \
   --cache-type-k f16 --cache-type-v f16
 ```
@@ -128,6 +132,8 @@ these models: 10 GPUs ≈ par with 8 (DS4 tg 11.5 vs 12.2), and 14 GPUs
 PCIe-hopped NVLink islands. More cards buy KV headroom for very long
 contexts, not speed.
 
+[Issue #1](https://github.com/ProprietaryLegal/deepseek-v4-flash-v100/issues/1) reports a separate run with the 0731 UD-Q8_K_XL model and llama.cpp build 10216. The figures above are from our July UD-Q4_K_XL runs.
+
 ## Repo map
 
 | path | contents |
@@ -136,7 +142,7 @@ contexts, not speed.
 | [`evidence/isolation-exec-log.md`](evidence/isolation-exec-log.md) | Raw execution log of the root-cause lane (every probe, honest first-hypothesis failure included) |
 | [`evidence/bench/`](evidence/bench/) | Raw `llama-bench` outputs with build SHAs |
 | [`evidence/quality-screens/`](evidence/quality-screens/) | Quality-screen transcripts (legal-drafting probes + needle retrieval) |
-| [`patches/`](patches/) | `git am`-able patch sets: the minimal fix + guard (root), the **rotation-aware proper fix** ([`patches/rotation-aware/`](patches/rotation-aware/), branch [`ds4-rotation-aware`](https://github.com/Mermiges/llama.cpp/tree/ds4-rotation-aware)), and the **tensor-parallel de-blacklist experiments** ([`patches/tensor-parallel/`](patches/tensor-parallel/), branch [`ds4-tensor-parallel`](https://github.com/Mermiges/llama.cpp/tree/ds4-tensor-parallel)) |
+| [`patches/`](patches/) | `git am`-able patch sets: the rotation fix and log message (root), the **rotation-aware fix** ([`patches/rotation-aware/`](patches/rotation-aware/), branch [`ds4-rotation-aware`](https://github.com/Mermiges/llama.cpp/tree/ds4-rotation-aware)), and the **tensor-parallel de-blacklist experiments** ([`patches/tensor-parallel/`](patches/tensor-parallel/), branch [`ds4-tensor-parallel`](https://github.com/Mermiges/llama.cpp/tree/ds4-tensor-parallel)) |
 | [`docs/v4.1-flash-1cat-vllm-2026-11-01.md`](docs/v4.1-flash-1cat-vllm-2026-11-01.md) | DeepSeek-V4.1-Flash-1017 on 8× V100 with 1Cat-vLLM (2026-11-01, interim): setup, protocol, measured tables, hardware notes |
 | [`patches/v4.1-flash-1cat-vllm/`](patches/v4.1-flash-1cat-vllm/) | Patches for [philbert440/deepseek-v4.1-v100](https://github.com/philbert440/deepseek-v4.1-v100): single-NUMA-node launcher, shared-memory-staged EXL3 MoE prefill kernel (kernel-level), and its harness |
 | [`evidence/v4.1-flash-2026-11-01/`](evidence/v4.1-flash-2026-11-01/) | The V4.1-Flash numbers with dates and conditions, as JSON |

@@ -18,6 +18,8 @@ https://github.com/ProprietaryLegal/pli-labs/blob/main/blog/proprietarylegal/v10
 | Architecture | deepseek4: 284B total / ~13B active MoE; MLA absorbed attention — K head width 576 (512 latent + 64 RoPE), V width 512, single KV head (MQA); V is a view of K in the 576 path |
 | Launch shape | `-ngl 999 -sm layer -fa 1 -b 1024 -ub 512 -c 8192` |
 
+> The first investigation stopped at a GPU explanation. See §9 for the CPU test that overturned it and §10 for the rotation-aware branch.
+
 ## 2. Symptom
 
 The model loads cleanly across 8 GPUs, computes at full speed, serves HTTP 200
@@ -72,7 +74,9 @@ the VRAM cost is negligible. Verified coherent at full 8-GPU scale, including
 a legal-drafting quality screen and verbatim needle retrieval from a
 multi-thousand-token prompt.
 
-## 5. Fail-loud guard (published code)
+## 5. Fail-loud guard (first patch only)
+
+Patch 0004 replaced the refusal with a log message. The branch tip disables rotation for this model.
 
 Because the failure is silent, branch `ds4-volta-fix` (commit `22c3ea063`)
 adds a guard: on CC 7.0 CUDA devices, a DeepSeek-MLA model (K width 576) with
@@ -147,15 +151,16 @@ gains similarly (pp8K ~299 t/s, tg ~33.6). Recommended launch flags:
 ## 8. Reproduction
 
 ```sh
+hf download unsloth/DeepSeek-V4-Flash-GGUF --include "UD-Q4_K_XL/*.gguf" --local-dir .
 git clone -b ds4-volta-fix https://github.com/Mermiges/llama.cpp
 cmake -S llama.cpp -B build -DGGML_CUDA=ON -DCMAKE_CUDA_ARCHITECTURES=70 -DCMAKE_BUILD_TYPE=Release
 cmake --build build --target llama-server llama-bench -j
 # correct serving config (8 GPUs):
-build/bin/llama-server -m DeepSeek-V4-Flash-UD-Q4_K_XL-00001-of-00005.gguf \
+build/bin/llama-server -m UD-Q4_K_XL/DeepSeek-V4-Flash-UD-Q4_K_XL-00001-of-00005.gguf \
   -ngl 999 -sm layer -fa 1 -b 1024 -ub 512 -c 8192 \
   --cache-type-k f16 --cache-type-v f16
-# bug repro (single GPU, experts on CPU) — the guard will refuse it; that refusal is the fix working:
-build/bin/llama-server -m <same> -ngl 999 -ot 'exps=CPU' -c 4096 -fa 1 --cache-type-k q8_0
+# Single GPU, experts on CPU. The first patch refused this. The final branch disables rotation.
+build/bin/llama-server -m UD-Q4_K_XL/DeepSeek-V4-Flash-UD-Q4_K_XL-00001-of-00005.gguf -ngl 999 -ot 'exps=CPU' -c 4096 -fa 1 --cache-type-k q8_0
 ```
 
 Quality screening note for evaluators: treat an **empty completion as a

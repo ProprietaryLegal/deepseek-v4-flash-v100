@@ -6,12 +6,12 @@ These diffs apply to [philbert440/deepseek-v4.1-v100](https://github.com/philber
 
 | file | what it changes | status |
 |---|---|---|
-| [`0001-numa-single-node.patch`](0001-numa-single-node.patch) | `v100/serve_ds41.sh`: `--numa-bind-nodes 0 0 0 0 1 1 1 1` becomes `0 0 0 0 0 0 0 0`, for a host with one NUMA node | in production use on our machine since 2026-10-31 |
-| [`0003-mp1-exl3-tiled-smem-staging.patch`](0003-mp1-exl3-tiled-smem-staging.patch) | `csrc/sm70_turbomind/ops/exl3_moe_sm70.cu`: shared-memory-staged k-tile loads for the 16- and 32-row tiles (layout 1, mul1) of the EXL3 tiled MoE prefill kernel, behind `VLLM_DS41_MOE_EXL3_PREFILL_SMEM=1` (default off) | **kernel-level only**: bit-identical outputs and per-pass timings on one GPU; not deployed, no end-to-end server measurement yet |
+| [`0001-numa-single-node.patch`](0001-numa-single-node.patch) | `v100/serve_ds41.sh`: `--numa-bind-nodes 0 0 0 0 1 1 1 1` becomes `0 0 0 0 0 0 0 0`, for a host with one NUMA node | used in the November 1 runs |
+| [`0003-mp1-exl3-tiled-smem-staging.patch`](0003-mp1-exl3-tiled-smem-staging.patch) | `csrc/sm70_turbomind/ops/exl3_moe_sm70.cu`: shared-memory-staged k-tile loads for the 16- and 32-row tiles (layout 1, mul1) of the EXL3 tiled MoE prefill kernel, behind `VLLM_DS41_MOE_EXL3_PREFILL_SMEM=1` (default off) | **kernel-level only**: bit-identical outputs and per-pass timings on one GPU; no end-to-end server measurement in this report |
 | [`mp1-harness/`](mp1-harness/) | the single-GPU harness that produced the 0003 numbers | measurement tool |
 
 The numbering follows our internal patch series; 0002 (a launcher change for the KV-pool experiment) is not published
-because its measurement has not finished.
+because its measurement was unfinished when this report was written.
 
 ## 0001: single NUMA node
 
@@ -53,7 +53,7 @@ checkpoint; T = 1,016 tokens, TP rank 0, random trellis words and activations, r
 | 12, r2 | 2.577 → 2.343 ms (−9.1 %) | 2.502 → 2.314 ms (−7.5 %) |
 
 The 64-row tier runs the same kernel in both processes; its spread (±3 %) is this harness's run-to-run noise. These are
-kernel timings only. The effect on server prefill time has not been measured.
+kernel timings only. The October test did not measure server prefill time.
 
 ## mp1-harness
 
@@ -67,12 +67,14 @@ kernel timings only. The effect on server prefill time has not been measured.
   384-digit string per layer, so convert it first (same K values).
 
 ```bash
-export TORCH_CUDA_ARCH_LIST=7.0 CUDA_VISIBLE_DEVICES=<one V100>
-python mp1_bench.py --upstream <engine checkout> --plan plan-list.json --build build --layer 5 --ch 4 8 16 --iters 50
-VLLM_DS41_MOE_EXL3_PREFILL_SMEM=0 python mp1_dispatch.py --patched <patched exl3_moe_sm70.cu> \
-  --upstream <engine checkout> --plan plan-list.json --build build-d --layer 5 --save ref.pt
-VLLM_DS41_MOE_EXL3_PREFILL_SMEM=1 python mp1_dispatch.py --patched <patched exl3_moe_sm70.cu> \
-  --upstream <engine checkout> --plan plan-list.json --build build-d --layer 5 --compare ref.pt
+cd mp1-harness
+# Set ENGINE to the checkout and PATCHED_FILE to the patched exl3_moe_sm70.cu.
+export TORCH_CUDA_ARCH_LIST=7.0 CUDA_VISIBLE_DEVICES="${GPU_UUID:?set one V100 UUID}"
+python mp1_bench.py --upstream "$ENGINE" --plan plan-list.json --build build --layer 5 --ch 4 8 16 --iters 50
+VLLM_DS41_MOE_EXL3_PREFILL_SMEM=0 python mp1_dispatch.py --patched "$PATCHED_FILE" \
+  --upstream "$ENGINE" --plan plan-list.json --build build-d --layer 5 --save ref.pt
+VLLM_DS41_MOE_EXL3_PREFILL_SMEM=1 python mp1_dispatch.py --patched "$PATCHED_FILE" \
+  --upstream "$ENGINE" --plan plan-list.json --build build-d --layer 5 --compare ref.pt
 ```
 
 The harness needs the engine's Python package installed (it imports `vllm.models.deepseek_v41`). Apache-2.0, as the

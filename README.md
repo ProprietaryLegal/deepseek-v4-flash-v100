@@ -132,7 +132,9 @@ these models: 10 GPUs ≈ par with 8 (DS4 tg 11.5 vs 12.2), and 14 GPUs
 PCIe-hopped NVLink islands. More cards buy KV headroom for very long
 contexts, not speed.
 
-[Issue #1](https://github.com/ProprietaryLegal/deepseek-v4-flash-v100/issues/1) reports a separate run with the 0731 UD-Q8_K_XL model and llama.cpp build 10216. The figures above are from our July UD-Q4_K_XL runs.
+The first two rules are for the July builds. llama.cpp's own fix for a quantized K-cache is in since July 7, 2026 ([#25202](https://github.com/ggml-org/llama.cpp/pull/25202)), and `-sm tensor` takes this model since August 24, 2026 ([#26490](https://github.com/ggml-org/llama.cpp/pull/26490)). We have not run either on V100 cards.
+
+[Issue #1](https://github.com/ProprietaryLegal/deepseek-v4-flash-v100/issues/1), by Aion-Builders, reports a newer run on eight V100-SXM2-32GB cards at 250 W: 24.2 tok/s for one request and up to 441 tok/s for reading, with the 0731 UD-Q8_K_XL model and llama.cpp build 10216 of July 31. That is about twice our generation speed. We have not repeated it; the figures above are from our July UD-Q4_K_XL runs.
 
 ## Repo map
 
